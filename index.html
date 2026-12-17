@@ -439,7 +439,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <body>
 <div id="login-gate" style="display:flex;position:fixed;inset:0;z-index:99999;background:#f7fafc;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#1a365d;margin-bottom:12px;">진안군 노인회 일자리 현장 점검</div><div id="login-msg" style="color:#4a5568;margin-bottom:18px;line-height:1.6;">로그인 확인 중입니다…</div><button type="button" onclick="cloudLogin()" style="padding:12px 22px;border-radius:10px;border:none;background:#2b6cb0;color:#fff;font-size:1.05rem;font-weight:700;">구글 계정으로 로그인</button><div style="margin-top:14px;color:#718096;font-size:.9rem;line-height:1.5;">로그인하면 컴퓨터와 휴대폰에서 같은 자료를 봅니다.</div></div>
 
-<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.01-539</span></div></header>
+<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-540</span></div></header>
 <div id="wx-layer" aria-hidden="true"></div>
 
 <div class="container">
@@ -496,22 +496,10 @@ body.ord-hide .ord-btn { display: none !important; }
   </div>
 
 
-  <div class="card" id="moim-card" data-mv="moim" style="padding:10px 14px;">
-    <details class="chg-box" style="margin-top:0;border-top:none;padding-top:0;">
-      <summary><div class="mv-t" style="flex:1;font-weight:bold;">👥 모임 명단</div><span class="chg-arrow"></span></summary>
-      <button type="button" class="full" onclick="openMoim()" style="margin:8px 0 0;">모임 명단 열기 (여행·임원 모임)</button>
-    </details>
-  </div>
   <div class="card" id="edu-card" data-mv="edu" style="padding:10px 14px;">
     <details class="chg-box" style="margin-top:0;border-top:none;padding-top:0;">
       <summary><div class="mv-t" style="flex:1;font-weight:bold;">🎓 교육 출석 체크</div><span class="chg-arrow"></span></summary>
       <button type="button" class="full" onclick="openEduCheck()" style="margin:8px 0 0;">교육 출석 열기 (교육 날짜 · 읍면별)</button>
-    </details>
-  </div>
-  <div class="card" id="count-card" data-mv="count" style="padding:10px 14px;">
-    <details class="chg-box" style="margin-top:0;border-top:none;padding-top:0;">
-      <summary><div class="mv-t" style="flex:1;font-weight:bold;">👥 인원 세기</div><span class="chg-arrow"></span></summary>
-      <button type="button" class="full" onclick="openCounter()" style="margin:8px 0 0;">인원 세기 열기 (총인원 · 행사 동행)</button>
     </details>
   </div>
   <div class="card" id="search-card" data-mv="search">
@@ -841,15 +829,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <!-- 신규 등록 -->
 <div id="add-modal" class="modal hidden"><div class="modal-inner">
   <h3>➕ 새로운 어르신 등록</h3>
-  <div class="grid-2" style="margin-bottom:6px;"><button type="button" class="small" id="nk-senior" onclick="setNKind('senior')" style="margin:0;">🏘 면·경로당 분</button><button type="button" class="small secondary" id="nk-moim" onclick="setNKind('moim')" style="margin:0;">👥 모임 분</button></div>
   <div class="muted" id="nk-note" style="font-size:.85rem;margin-bottom:8px;">경로당지킴이 등 면·경로당이 있는 분을 넣습니다.</div>
-  <div id="n-moim-fields" class="hidden">
-    <label>나이 (1945 또는 78)</label><input type="text" inputmode="numeric" id="nm-age" placeholder="예: 1945 또는 78" autocomplete="off" style="margin-bottom:2px;">
-    <div class="muted" id="nm-age-show" style="font-size:.85rem;margin-bottom:8px;min-height:1em;"></div>
-    <label>주소</label><input type="text" id="nm-addr" placeholder="" autocomplete="off">
-    <label>우편번호</label><input type="text" inputmode="numeric" id="nm-zip" placeholder="예: 55500" autocomplete="off">
-  </div>
-  <div id="n-moim-box" class="hidden"><label>넣을 모임</label><select id="n-moim"></select><button type="button" class="small secondary" onclick="newMoimFromAdd()" style="width:auto;margin:0 0 8px;">＋ 새 모임 만들기</button><div class="muted" style="font-size:.85rem;margin-bottom:8px;">임원·여행 등 면·경로당이 없는 분입니다. 이름과 전화번호만 받고, 근무·감점·구역 인원에는 안 들어갑니다. 여러 명은 👥 모임 명단의 "엑셀로 한번에 넣기"를 쓰세요.</div></div>
   <div class="n-geo"><label>소속 면</label><select id="n-town"></select></div>
   <div class="n-geo"><label>경로당 이름</label><div class="senior-combo"><input type="text" id="n-senior" class="senior-in" data-town="n-town" placeholder="예: 지사" autocomplete="off"><button type="button" class="combo-btn" data-for="n-senior" aria-label="경로당 목록">▼</button><div class="combo-list hidden"></div></div></div>
   <div id="n-own-wrap" class="n-geo" style="display:none;"><label>소속 경로당 (개별관리 분은 꼭 고르기)</label><select id="n-ownsite"></select></div>
@@ -3518,32 +3498,6 @@ function monthSmsText(mk, zname){
   const dayLines = dl.length ? dl.map(d => `· ${dd(d)}`).join('\n') : '· (아직 정한 날짜 없음)';
   return `안녕하세요. 진안군 노인회입니다.\n\n${wxMoodText()}\n\n▶ ${m}월 활동일\n${dayLines}\n${en ? `※ 마지막 날(마감): ${dd(en)}\n` : ''}\n▶ 꼭 지켜 주세요\n· 근무지를 이탈하면 -1점이 되고, 그날 일당이 하루치 삭감됩니다.\n· 명찰과 조끼를 꼭 착용해 주세요.\n· 날짜를 바꿀 때는 반드시 팀장님께 먼저 보고해 주세요.\n· 무엇보다 안전이 최우선입니다. 무리하지 마시고 몸 상태를 먼저 살펴 주세요.\n\n감사합니다.\n진안군 노인회 드림\n\n※ 단체 문자라 답장은 안 하셔도 됩니다.`;
 }
-// 구역에 모임 넣기: 있는 모임 고르거나 새 모임 만들기
-async function pickMoimForZone(z, done){
-  const avail = moims.filter(m => !(z.moims || []).includes(m.id));
-  const bg = document.createElement('div'); bg.className = 'dlg-back';
-  bg.innerHTML = `<div class="dlg" style="text-align:left;"><div style="font-weight:bold;font-size:1.1rem;margin-bottom:6px;">👥 모임 구역 넣기</div>
-    <div class="muted" style="font-size:.9rem;margin-bottom:8px;">${esc(z.name)} 구역에 모임을 한 줄로 넣습니다. 근무·감점·구역 인원에는 안 들어갑니다.</div>
-    ${avail.map(m => `<button type="button" class="full secondary" data-pm="${esc(m.id)}" style="margin:0 0 6px;text-align:left;">👥 ${esc(m.name)} (${m.members.length}명)</button>`).join('')}
-    <button type="button" class="full" data-pm="new" style="margin:8px 0 6px;">＋ 새 모임 만들기</button>
-    <button type="button" class="full secondary" data-pm="close">닫기</button></div>`;
-  document.body.appendChild(bg);
-  bg.addEventListener('click', async e => {
-    const b = e.target.closest('[data-pm]');
-    if (!b) { if (e.target === bg) bg.remove(); return; }
-    if (b.dataset.pm === 'close') return bg.remove();
-    let id = b.dataset.pm;
-    if (id === 'new') {
-      const nm = await askInput('새 모임 이름을 적어 주세요 (예: 11월 버스 여행)', '예: 11월 버스 여행');
-      if (!nm || !nm.trim()) return;
-      const m = { id: 'mo' + Date.now(), name: nm.trim(), created: today(), members: [] };
-      moims.push(m); saveMoims(); logEvent('모임 명단', null, `새 모임: ${m.name}`); id = m.id;
-    }
-    const m = moims.find(x => x.id === id); if (!m) return;
-    z.moims = [...(z.moims || []), id]; saveZones(); logEvent('구역 모임 넣기', null, `${z.name}: ${m.name} 넣음`);
-    bg.remove(); done();
-  });
-}
 function openZone(id){
   const z = zones.find(x => x.id === id); if (!z) return;
   const bg = document.createElement('div'); bg.className = 'dlg-back';
@@ -3556,7 +3510,6 @@ function openZone(id){
         <div style="margin-bottom:6px;"><b>📋 점검 현황</b></div>
         <div id="zn-visit"></div>
       </div>
-      <div id="zn-moims" style="margin:0 0 8px;"></div>
       <div id="zn-manage">
         <div style="padding-top:8px;">
       <div style="display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px;"><button type="button" class="secondary small ord-btn" id="zn-order-btn" style="width:auto;margin:0;padding:6px 12px;font-size:.9rem;">↕ 순서 바꾸기</button></div>
@@ -3793,17 +3746,6 @@ function openZone(id){
   const drawTowns = () => {
     $('#zn-towns').innerHTML = townsWith.map(t => { const c = townCount(t); return `<button type="button" class="reason ${t===curTown?'on':''}" data-t="${t}" style="line-height:1.25;">${t}<br><small style="font-weight:normal;font-size:.75rem;">(활동${c.act}/게이트${c.gsite}곳) ${c.all}명</small></button>`; }).join('');
     bg.querySelectorAll('#zn-towns button').forEach(b => b.onclick = () => { curTown = b.dataset.t; drawTowns(); drawList(); });
-  };
-  // 👥 모임 구역: 경로당지킴이처럼 구역 창에 한 줄로 뜸. 근무·감점·구역 인원에는 안 셈 (z.moims = [모임 id])
-  const drawMoims = () => {
-    const ms = (z.moims || []).map(id => moims.find(m => m.id === id)).filter(Boolean);
-    $('#zn-moims').innerHTML = ms.map(m => { const n = m.members.length, got = m.members.filter(x => x.arrived).length; return `<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;margin-bottom:6px;background:#f0fff4;border:1px solid #9ae6b4;border-radius:10px;"><button type="button" class="small" data-mopen="${esc(m.id)}" style="flex:1;margin:0;text-align:left;">👥 ${esc(m.name)} · ${n}명 (도착 ${got})</button><button type="button" class="small secondary" data-mout="${esc(m.id)}" style="width:auto;margin:0;padding:6px 8px;">✕ 빼기</button></div>`; }).join('');
-  };
-  drawMoims();
-  $('#zn-moims').onclick = async e => {
-    const o = e.target.closest('[data-mopen]'), x = e.target.closest('[data-mout]');
-    if (o) return openMoim(o.dataset.mopen);
-    if (x) { const m = moims.find(q => q.id === x.dataset.mout); if (!m || !await ask(`"${m.name}"을(를) 이 구역에서 뺄까요?\n(모임 명단은 그대로 남습니다)`)) return; z.moims = (z.moims || []).filter(id => id !== m.id); saveZones(); logEvent('구역 모임 빼기', null, `${z.name}: ${m.name} 뺌`); drawMoims(); }
   };
   $('#zn-add').onclick = () => {
     pick = new Set(z.sites.map(x => siteKey(x.town, x.senior))); curTown = null;
@@ -6486,44 +6428,14 @@ function summary(list){
 }
 
 // ---------- 신규 등록 ----------
-let nKind = 'senior';
-const finishAge = el => { const ag = parseAge(el.value); if (!ag.bad && ag.age) { el.dataset.birth = ag.birth || ''; el.value = ag.age; document.getElementById('nm-age-show').textContent = `✔ ${ag.age}세`; } else if (ag.bad) document.getElementById('nm-age-show').textContent = '⚠ 나이를 다시 확인해 주세요'; };
-document.addEventListener('keydown', e => { if (e.target.id === 'nm-age' && e.key === 'Enter') { e.preventDefault(); finishAge(e.target); } });
-document.addEventListener('change', e => { if (e.target.id === 'nm-age') finishAge(e.target); });
 // (v155) 나이 칸에 주민번호 앞자리(8자리 또는 6자리)를 다 치면 바로 "1948 (78세)"로 정리 (신규 등록은 "78세")
 document.addEventListener('input', e => {
-  const el = e.target; if (!(el.classList?.contains('age-in') || el.id === 'nm-age')) return;
+  const el = e.target; if (!el.classList?.contains('age-in')) return;
   const v = el.value.trim(); if (!/^(\d{8}|\d{6}(-\d)?)$/.test(v)) return;
   const ag = parseAge(v); if (ag.bad || !ag.age) return;
-  if (el.id === 'nm-age') { finishAge(el); return; }
   el.value = ag.birth ? ageShow(ag.age, ag.birth) : ag.age;
 });
-document.addEventListener('input', e => { if (e.target.id !== 'nm-age') return; e.target.dataset.birth = ''; const ag = parseAge(e.target.value); document.getElementById('nm-age-show').textContent = ag.bad ? '⚠ 나이를 다시 확인해 주세요' : (ag.age ? `→ ${ag.age}세 (자동 계산)` : ''); });
-// 신규 등록 창에서 새 모임 만들기 (👥 모임 명단과 같은 목록을 씀)
-async function newMoimFromAdd(){
-  const nm = await askInput('새 모임 이름을 적어 주세요 (예: 11월 여행, 임원 모임)', '예: 임원 모임');
-  if (!nm || !nm.trim()) return;
-  const m = { id: 'mo' + Date.now(), name: nm.trim(), created: today(), members: [] };
-  moims.push(m); saveMoims(); logEvent('모임 명단', null, `새 모임: ${m.name}`);
-  setNKind('moim'); document.getElementById('n-moim').value = m.id;
-}
-function setNKind(k){
-  nKind = k;
-  document.querySelectorAll('#add-modal .n-geo').forEach(el => el.classList.toggle('hidden', k === 'moim'));
-  document.getElementById('n-moim-box').classList.toggle('hidden', k !== 'moim');
-  document.getElementById('n-moim-fields').classList.toggle('hidden', k !== 'moim');
-  { const ad = document.getElementById('nm-addr'); if (k === 'moim' && !ad.value.trim()) ad.value = '진안군 '; }
-  document.getElementById('nk-senior').classList.toggle('secondary', k !== 'senior');
-  document.getElementById('nk-moim').classList.toggle('secondary', k !== 'moim');
-  document.getElementById('nk-note').textContent = k === 'moim' ? '임원·여행 등 면·경로당이 없는 분을 넣습니다.' : '경로당지킴이 등 면·경로당이 있는 분을 넣습니다.';
-  if (k === 'moim') {
-    const sl = document.getElementById('n-moim'), cur = sl.value;
-    sl.innerHTML = moims.length ? moims.map(m => `<option value="${esc(String(m.id))}">${esc(m.name)}</option>`).join('') : '<option value="">(모임 없음)</option>';
-    if (cur) sl.value = cur;
-  }
-}
 function openAdd(){
-  setNKind('senior');
   document.getElementById('n-link').checked = true;
   document.getElementById('n-start').value = String(Number(today().slice(5,7)));   // 기본: 이번 달
   syncStartDay('n-start');
@@ -6713,17 +6625,6 @@ document.addEventListener('input', e => {
 });
 async function addParticipant(){
   const v = id => document.getElementById(id).value.trim();
-  if (nKind === 'moim') {
-    const m = moims.find(x => String(x.id) === document.getElementById('n-moim').value);
-    if (!m) return notify('넣을 모임을 골라 주세요.\n모임이 없으면 먼저 👥 모임 명단에서 새 모임을 만드세요.');
-    const nm = v('n-name'); if (!nm) return notify('어르신 성명은 꼭 적어 주세요.');
-    if (m.members.some(x => x.name === nm)) return notify(`${nm} 님은 이미 이 모임에 있습니다.`);
-    const ag = parseAge(v('nm-age')); if (ag.bad) return notify(AGE_BAD);
-    const kb = document.getElementById('nm-age').dataset.birth; const birth = kb ? Number(kb) : ag.birth;
-    m.members.push({ id: 'mm' + Date.now(), name: nm, phone: v('n-phone') ? fmtPhone(v('n-phone')) : '', age: ag.age, ...(birth ? { birth } : {}), address: v('nm-addr'), zip: v('nm-zip'), arrived: false, at: '' }); saveMoims();
-    logEvent('모임 명단', null, `${m.name}에 ${nm} 넣음 (신규)`);
-    ['n-name', 'n-phone', 'nm-age', 'nm-zip'].forEach(id => document.getElementById(id).value = ''); document.getElementById('nm-age').dataset.birth = ''; document.getElementById('nm-addr').value = '진안군 '; document.getElementById('nm-age-show').textContent = ''; closeAdd(); notify('모임에 넣었습니다.'); return;
-  }
   if (!v('n-name')) return notify('어르신 성명은 꼭 적어 주세요.');
   if (startVal('n-start') && !startDayVal('n-start')) return notify('근무 시작 달을 골랐어요. 시작일(며칠부터)도 골라 주세요.');
   if (isDup(participants, v('n-name'), normSenior(v('n-town'), v('n-senior')), v('n-phone')) && !await ask('같은 분이 이미 등록되어 있습니다. 그래도 등록할까요?')) return;
@@ -8700,38 +8601,6 @@ function makerQuote(){
   document.body.appendChild(bg);
 }
 
-// 👥 인원 세기 (사용자 요청, 2026-10-31): 총 인원을 적고 한 명씩 누르면 올라감. 행사 동행 인원은 따로 셈. 이 휴대폰에만 저장
-let counter = (() => { try { const v = JSON.parse(load('jinan_counter')); return Object.assign({ total: 0, n: 0, extra: 0 }, v || {}); } catch(e) { return { total: 0, n: 0, extra: 0 }; } })();
-const saveCounter = () => { try { store('jinan_counter', JSON.stringify(counter)); } catch(e) {} };
-function openCounter(){
-  const bg = document.createElement('div'); bg.className = 'dlg-back';
-  bg.innerHTML = `<div class="dlg" style="text-align:center;">
-    <div style="font-weight:bold;font-size:1.1rem;margin-bottom:6px;">👥 인원 세기</div>
-    <label>총 인원</label><input type="number" id="cn-total" inputmode="numeric" placeholder="예: 25" style="margin:0 0 10px;text-align:center;font-size:1.2rem;">
-    <button type="button" id="cn-tap" style="width:100%;min-height:120px;font-size:3rem;font-weight:700;border-radius:16px;background:#ebf8ff;color:#2b6cb0;border:2px solid #2b6cb0;"><span id="cn-num"></span></button>
-    <div class="muted" style="font-size:.9rem;margin-top:4px;">누를 때마다 +1</div>
-    <div id="cn-done" style="display:none;margin-top:6px;font-size:1.2rem;font-weight:700;color:#2f855a;">✔ 완료되었습니다</div>
-    <div style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
-      <b>🚌 행사 동행 인원 (여행)</b>
-      <button type="button" id="cn-ex" style="width:100%;min-height:70px;font-size:2rem;font-weight:700;border-radius:14px;background:#faf5ff;color:#553c9a;border:2px solid #805ad5;margin-top:6px;"><span id="cn-exn"></span></button>
-      <div class="muted" style="font-size:.9rem;margin-top:4px;">누를 때마다 +1</div></div>
-    <div class="grid-2" style="margin-top:12px;"><button type="button" class="secondary" id="cn-minus">− 1 되돌리기</button><button type="button" class="secondary" id="cn-reset" style="color:var(--danger);">리셋</button></div>
-    <button type="button" class="full" id="cn-close" style="margin-top:10px;">닫기</button></div>`;
-  document.body.appendChild(bg);
-  const draw = () => {
-    bg.querySelector('#cn-num').textContent = counter.total ? `${counter.n} / ${counter.total}` : `${counter.n}`;
-    bg.querySelector('#cn-exn').textContent = `동행 ${counter.extra}명`;
-    bg.querySelector('#cn-done').style.display = counter.total && counter.n >= counter.total ? '' : 'none';
-    if (document.activeElement !== bg.querySelector('#cn-total')) bg.querySelector('#cn-total').value = counter.total || ''; };
-  bg.querySelector('#cn-total').oninput = e => { counter.total = Math.max(0, Number(e.target.value) || 0); saveCounter(); draw(); };
-  bg.querySelector('#cn-tap').onclick = () => { counter.n += 1; saveCounter(); if (counter.total && counter.n === counter.total) playDingDong(); draw(); };
-  bg.querySelector('#cn-ex').onclick = () => { counter.extra += 1; saveCounter(); draw(); };
-  bg.querySelector('#cn-minus').onclick = () => { counter.n = Math.max(0, counter.n - 1); saveCounter(); draw(); };
-  bg.querySelector('#cn-reset').onclick = async () => { if (!await ask('숫자를 0으로 되돌릴까요?\n(총 인원은 그대로 둡니다)')) return; counter.n = 0; counter.extra = 0; saveCounter(); draw(); };
-  bg.querySelector('#cn-close').onclick = () => bg.remove();
-  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
-  draw();
-}
 function openCatOrder(){
   const bg = document.createElement('div'); bg.className = 'dlg-back';
   bg.innerHTML = '<div class="dlg" style="text-align:left;"></div>';
@@ -8755,166 +8624,7 @@ function openCatOrder(){
   bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
   draw();
 }
-// ---------- 👥 모임 명단 (여행·임원 모임: 구역(근무)과 따로, 근무·감점·구역 인원에 안 셈) ----------
-let moims = (() => { try { return JSON.parse(load('jinan_moim')) || []; } catch(e) { return []; } })();
-const saveMoims = () => { try { store('jinan_moim', JSON.stringify(moims)); } catch(e) {} };
 const moimTime = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
-// 엑셀로 한번에 넣기 (순번·이름·전화번호). 이름 칸을 제목 줄에서 찾고, 이미 있는 이름은 건너뜀
-function moimImport(input, getSel, redraw){
-  const file = input.files && input.files[0]; if (!file) return;
-  const sel = getSel(); if (!sel) { input.value = ''; return notify('먼저 모임을 고르거나 만들어 주세요.'); }
-  if (typeof XLSX === 'undefined') { input.value = ''; return notify('엑셀을 읽는 기능을 불러오지 못했습니다.\n인터넷 연결을 확인한 뒤 앱을 새로고침하고 다시 시도해 주세요.'); }
-  const reader = new FileReader();
-  reader.onerror = () => notify('파일을 열 수 없습니다. 다시 시도해 주세요.');
-  reader.onload = e => {
-    input.value = '';
-    try {
-      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-      const hi = rows.findIndex(r => r.some(c => /이름|성명/.test(String(c))));
-      if (hi < 0) return notify('"이름" 칸을 찾지 못했습니다.\n첫 줄에 이름(또는 성명) 제목이 있는지 확인해 주세요.');
-      const head = rows[hi].map(c => String(c).replace(/\s/g, ''));
-      const ni = head.findIndex(h => /이름|성명/.test(h)), ti = head.findIndex(h => /전화|연락|휴대|핸드폰/.test(h));
-      const ai = head.findIndex(h => /나이|생년/.test(h)), di = head.findIndex(h => /주소/.test(h)), zi = head.findIndex(h => /우편/.test(h));
-      let add = 0, skip = 0;
-      rows.slice(hi + 1).forEach(r => {
-        const nm = String(r[ni] || '').trim(); if (!nm) return;
-        if (sel.members.some(x => x.name === nm)) { skip++; return; }
-        const raw = ti >= 0 ? String(r[ti] || '').trim() : '';
-        const ag = ai >= 0 ? parseAge(String(r[ai] || '')) : { age: '', birth: null };
-        sel.members.push({ id: 'mm' + Date.now() + '_' + add, name: nm, phone: raw ? fmtPhone(raw) : '', age: ag.age, ...(ag.birth ? { birth: ag.birth } : {}), address: di >= 0 ? String(r[di] || '').trim() : '', zip: zi >= 0 ? String(r[zi] || '').trim() : '', arrived: false, at: '' }); add++;
-      });
-      if (!add && !skip) return notify('넣을 이름이 없습니다.');
-      saveMoims(); logEvent('모임 명단', null, `${sel.name}에 엑셀로 ${add}명 넣음` + (skip ? ` (이미 있던 ${skip}명 건너뜀)` : ''));
-      notify(`${add}명을 넣었습니다.` + (skip ? `\n이미 있던 ${skip}명은 건너뛰었습니다.` : ''));
-      redraw();
-    } catch (err) { notify('엑셀 파일을 읽지 못했습니다. 양식을 확인해 주세요.'); }
-  };
-  excelRead(reader, file);
-}
-function moimExport(list){
-  if (typeof XLSX === 'undefined') return notify('엑셀을 만드는 기능을 불러오지 못했습니다.\n인터넷 연결을 확인해 주세요.');
-  if (!list.length) return notify('내려받을 모임이 없습니다.');
-  const wb = XLSX.utils.book_new(), used = new Set();
-  list.forEach(m => {
-    const rows = [['순번', '이름', '나이', '생년', '전화번호', '주소', '우편번호', '도착']];
-    m.members.forEach((x, i) => { const by = x.birth ? Number(x.birth) : ''; rows.push([i + 1, x.name, by ? thisYear() - by : (x.age || ''), by, x.phone || '', x.address || '', x.zip || '', x.arrived ? '도착' : '']); });
-    const base = String(m.name).replace(/[\\\/?*\[\]:]/g, '').slice(0, 28) || '모임';
-    let nm = base, k = 2; while (used.has(nm)) nm = base + ' ' + (k++); used.add(nm);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), nm);
-  });
-  XLSX.writeFile(wb, list.length === 1 ? `모임_명단_${list[0].name.replace(/[\\\/?*:]/g, '')}.xlsx` : '모임_명단_전체.xlsx');
-}
-function moimTemplate(){
-  if (typeof XLSX === 'undefined') return notify('엑셀 양식을 만드는 기능을 불러오지 못했습니다.\n인터넷 연결을 확인해 주세요.');
-  const ws = XLSX.utils.aoa_to_sheet([['순번', '이름', '전화번호', '나이(생년)', '주소', '우편번호'], [1, '예시 1', '010-0000-0000', 1945, '진안군 OOO', '55500'], [2, '예시 2', '010-1234-5678', 78, '진안군 OOO', '55500']]);
-  ws['!cols'] = [{ wch: 8 }, { wch: 14 }, { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 10 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '모임 명단');
-  XLSX.writeFile(wb, '모임_명단_양식.xlsx');
-}
-function openMoim(selId){
-  const bg = document.createElement('div'); bg.className = 'dlg-back';
-  bg.innerHTML = '<div class="dlg" style="text-align:left;max-height:90vh;overflow:auto;"></div>';
-  document.body.appendChild(bg);
-  const dlg = bg.querySelector('.dlg');
-  let sel = moims.find(m => m.id === selId) || moims[0] || null;
-  let onlyAbsent = false, q = '';
-  const close = () => bg.remove();
-  const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel'; fi.className = 'hidden';
-  fi.onchange = () => moimImport(fi, () => sel, () => draw()); document.body.appendChild(fi);
-  const draw = () => {
-    sel = (sel && moims.find(m => m.id === sel.id)) || moims[0] || null;
-    const chips = moims.map(m => `<button type="button" class="small ${sel && sel.id === m.id ? '' : 'secondary'}" data-pick="${m.id}" style="width:auto;margin:0 6px 6px 0;">${esc(m.name)}</button>`).join('');
-    let body = '';
-    if (sel) {
-      const n = sel.members.length, got = sel.members.filter(x => x.arrived).length;
-      const list = sel.members.filter(x => (!onlyAbsent || !x.arrived) && (!q || x.name.includes(q)));
-      body = `
-        <div class="muted" style="font-size:.85rem;margin-bottom:6px;">임원·여행 등 면·경로당이 없는 분을 넣는 곳입니다. 근무·감점·구역 인원에는 안 들어갑니다.</div>
-        <div class="grid-2" style="margin:0 0 4px;"><button type="button" class="secondary" data-act="xlsx" style="margin:0;">📂 엑셀로 한번에 넣기</button><button type="button" class="secondary" data-act="tpl" style="margin:0;">📄 엑셀 양식 받기</button></div>
-        <div class="grid-2" style="margin:0 0 4px;"><button type="button" class="secondary" data-act="exp" style="margin:0;">📥 이 모임 엑셀 내려받기</button><button type="button" class="secondary" data-act="expall" style="margin:0;">📥 모든 모임 한 번에</button></div>
-        <div class="muted" style="font-size:.8rem;margin-bottom:6px;">엑셀 칸: 순번 · 이름 · 전화번호 · 나이(생년, 예: 1945 넣으면 나이 자동) · 주소 · 우편번호. 첫 줄은 제목이고, 이미 있는 이름은 건너뜁니다.</div>
-        <div style="display:flex;align-items:center;gap:6px;"><b style="flex:1;font-size:1.05rem;">${esc(sel.name)}</b><button type="button" class="small secondary" data-act="rename" style="width:auto;margin:0;">✏️ 이름</button></div>
-        <div style="text-align:center;margin:8px 0 4px;"><span style="font-size:1.8rem;font-weight:700;color:#c53030;">${got}</span> <span class="muted">/ ${n}명 도착</span></div>
-        <div class="grid-2" style="margin:6px 0;"><button type="button" class="${onlyAbsent ? 'secondary' : ''}" data-act="all" style="margin:0;">전체 ${n}명</button><button type="button" class="${onlyAbsent ? '' : 'secondary'}" data-act="absent" style="margin:0;">안 온 사람만 ${n - got}명</button></div>
-        <input type="search" id="mo-q" placeholder="🔍 이름으로 찾기" value="${esc(q)}" autocomplete="off" style="margin:4px 0 8px;">
-        <div>${list.map(x => `<div style="display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid #edf2f7;${x.arrived ? '' : 'background:#fff5f5;'}">
-          <span style="flex:1;font-weight:600;">${esc(x.name)}${x.phone ? ` <a class="tel-link" href="tel:${telOf(x)}" style="font-size:.85rem;font-weight:400;">📞</a>` : ''}</span>
-          <button type="button" class="small ${x.arrived ? 'secondary' : ''}" data-arr="${x.id}" style="width:auto;margin:0;padding:6px 10px;">${x.arrived ? `✔ 도착 ${esc(x.at || '')}` : '✔ 도착'}</button>
-          <button type="button" class="small secondary" data-del="${x.id}" style="width:auto;margin:0;padding:6px 8px;">✕</button></div>`).join('') || '<div class="muted" style="padding:8px 0;">해당하는 사람이 없습니다.</div>'}</div>
-        <label style="margin-top:10px;">사람 넣기 (구역 밖 사람도 가능)</label>
-        <div class="grid-2" style="margin:0 0 6px;"><input id="mo-nm" placeholder="이름" list="mo-dl" autocomplete="off" style="margin:0;"><input id="mo-tel" inputmode="tel" placeholder="전화번호 (선택)" style="margin:0;"></div>
-        <datalist id="mo-dl">${participants.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
-        <button type="button" class="full secondary" data-act="add" style="margin:0 0 8px;">＋ 넣기</button>
-        <button type="button" class="full" data-act="sms" style="margin:0 0 8px;" ${n - got ? '' : 'disabled'}>📩 안 온 ${n - got}명에게 단체 문자</button>
-        <button type="button" class="full secondary" data-act="delmoim" style="margin:0 0 8px;color:var(--danger);">🗑 이 모임 지우기</button>`;
-    } else body = '<div class="muted" style="padding:8px 0;">모임이 없습니다. 아래에서 새 모임을 만드세요.</div>';
-    dlg.innerHTML = `<div style="font-weight:bold;font-size:1.1rem;margin-bottom:6px;">👥 모임 명단</div>
-      <div>${chips}<button type="button" class="small" data-act="new" style="width:auto;margin:0 0 6px 0;">＋ 새 모임</button></div>
-      ${body}
-      <button type="button" class="full secondary" data-act="close" style="margin-top:10px;">닫기</button>`;
-  };
-  dlg.addEventListener('input', e => {
-    if (e.target.id !== 'mo-q') return;
-    q = e.target.value; draw();
-    const qi = dlg.querySelector('#mo-q'); if (qi) { qi.focus(); qi.setSelectionRange(q.length, q.length); }
-  });
-  dlg.addEventListener('click', async e => {
-    const pk = e.target.closest('[data-pick]');
-    if (pk) { sel = moims.find(m => m.id === pk.dataset.pick) || null; q = ''; onlyAbsent = false; return draw(); }
-    const b = e.target.closest('button'); if (!b) return;
-    const act = b.dataset.act;
-    if (b.dataset.arr) {
-      const m = sel.members.find(x => x.id === b.dataset.arr); if (!m) return;
-      m.arrived = !m.arrived; m.at = m.arrived ? moimTime() : '';
-      saveMoims(); logEvent('모임 도착', null, `${sel.name} · ${m.name} ${m.arrived ? '도착' : '도착 취소'}`); return draw();
-    }
-    if (b.dataset.del) {
-      const m = sel.members.find(x => x.id === b.dataset.del); if (!m) return;
-      if (!await ask(`${m.name} 님을 이 모임에서 뺄까요?`)) return;
-      sel.members = sel.members.filter(x => x.id !== m.id); saveMoims();
-      logEvent('모임 명단', null, `${sel.name}에서 ${m.name} 뺌`); return draw();
-    }
-    if (act === 'close') return close();
-    if (act === 'new') {
-      const nm = await askInput('새 모임 이름을 적어 주세요 (예: 11월 여행, 임원 모임)', '예: 임원 모임');
-      if (!nm || !nm.trim()) return;
-      const m = { id: 'mo' + Date.now(), name: nm.trim(), created: today(), members: [] };
-      moims.push(m); sel = m; saveMoims(); logEvent('모임 명단', null, `새 모임: ${m.name}`); return draw();
-    }
-    if (!sel) return;
-    if (act === 'xlsx') return fi.click();
-    if (act === 'tpl') return moimTemplate();
-    if (act === 'exp') return moimExport([sel]);
-    if (act === 'expall') return moimExport(moims);
-    if (act === 'rename') {
-      const nm = await askInput('모임 이름', sel.name); if (!nm || !nm.trim()) return;
-      const old = sel.name; sel.name = nm.trim(); saveMoims(); logEvent('모임 명단', null, `모임 이름: ${old} → ${sel.name}`); return draw();
-    }
-    if (act === 'all') { onlyAbsent = false; return draw(); }
-    if (act === 'absent') { onlyAbsent = true; return draw(); }
-    if (act === 'add') {
-      const nm = (dlg.querySelector('#mo-nm').value || '').trim(), tel = (dlg.querySelector('#mo-tel').value || '').trim();
-      if (!nm) return notify('이름을 적어 주세요.');
-      if (sel.members.some(x => x.name === nm)) return notify(`${nm} 님은 이미 명단에 있습니다.`);
-      sel.members.push({ id: 'mm' + Date.now(), name: nm, phone: tel, arrived: false, at: '' }); saveMoims();
-      logEvent('모임 명단', null, `${sel.name}에 ${nm} 넣음`); return draw();
-    }
-    if (act === 'sms') {
-      const people = sel.members.filter(x => !x.arrived).map(x => ({ id: x.id, name: x.name, phone: x.phone || '', town: '', senior: '' }));
-      if (!people.some(p => telOf(p))) return notify('안 온 분 중에 전화번호가 있는 분이 없습니다.');
-      smsBox({ title: `📩 ${sel.name} 안 온 분께 문자`, people, text: `안녕하세요, 진안군 노인회입니다.\n${sel.name} 관련하여 연락드립니다. 확인 부탁드립니다.\n진안군 노인회 드림`, logType: '모임 단체 문자', logDetail: `${sel.name} · ${people.map(p => p.name).join(', ')}` });
-      return;
-    }
-    if (act === 'delmoim') {
-      if (!await ask(`"${sel.name}" 모임을 지울까요?\n(명단이 모두 지워집니다)`)) return;
-      const old = sel.name; moims = moims.filter(m => m.id !== sel.id); saveMoims();
-      logEvent('모임 명단', null, `모임 지움: ${old}`); sel = moims[0] || null; return draw();
-    }
-  });
-  bg.addEventListener('click', e => { if (e.target === bg) close(); });
-  draw();
-}
 // ---------- 🎓 교육 출석 체크: 교육 날짜 → 읍·면 → 명단. 도착·조끼 체크, 저장을 누르면 안 온 분은 불참으로 같이 반영 ----------
 const eduDayList = () => { const m = new Map(); const add = e => { if (!e?.date) return; const t = e.time || '09:00', k = e.date + '|' + t, a = m.get(e.date) || []; if (!a.some(x => x.k === k)) a.push({ k, t, name: e.name }); m.set(e.date, a); };
   Object.values(eduAll).forEach(arr => (arr || []).forEach(add)); Object.values(leaderPlan).forEach(v => (v?.edu || []).forEach(add));
@@ -11041,10 +10751,6 @@ function exportExcel(){
   const ws5 = hRows.length ? XLSX.utils.json_to_sheet(hRows) : XLSX.utils.aoa_to_sheet([[`${curMonth}월 변경 이력이 없습니다.`]]);
   ws5['!cols'] = [17,11,14,8,14,10,60].map(w=>({wch:w}));
   XLSX.utils.book_append_sheet(wb, shortSheet().ws, '근무 미달(이번 달)');
-  { const mr = moims.flatMap(m => m.members.map(x => ({ '모임': m.name, '만든 날': m.created || '', '성명': x.name, '전화번호': x.phone || '', '도착': x.arrived ? '도착' : '안 옴', '도착 시간': x.at || '' })));
-    const wsM = mr.length ? XLSX.utils.json_to_sheet(mr) : XLSX.utils.aoa_to_sheet([['모임 명단이 없습니다.']]);
-    wsM['!cols'] = [16,12,10,14,8,10].map(w => ({ wch: w }));
-    XLSX.utils.book_append_sheet(wb, wsM, '모임 명단'); }
   { const er = [];
     participants.forEach(p => Object.entries(p.eduChk || {}).sort((a, b) => a[0].localeCompare(b[0])).forEach(([x, c]) => { const e = eduOn(p, x); er.push({ '교육 날짜': x, '교육': e?.name || '', '읍면': p.town, '경로당': seniorOf(p), '성명': p.name, '출석': c.arr ? '도착' : '불참', '조끼': !c.arr ? '' : c.vest === true ? '착용' : c.vest === false ? '미착용(경고)' : '확인 안 함', '체크 시간': c.at || '' }); }));
     const wsE = er.length ? XLSX.utils.json_to_sheet(er) : XLSX.utils.aoa_to_sheet([['교육 출석 기록이 없습니다.']]);
@@ -11106,9 +10812,9 @@ document.getElementById('st-from').value = '1'; document.getElementById('st-to')
 document.getElementById('nq-from').value = monthKey() + '-01'; document.getElementById('nq-to').value = today();
 // 태어난 해를 적어 둔 분은 해가 바뀌면 나이도 저절로 바뀜
 // ---------- 🧩 화면 배치: 칸 제목을 꾹 눌러 옮기기·겹쳐서 묶기·이름 바꾸기 (이 휴대폰에만 저장, jinan_layout) ----------
-const MV_BASE = { chg: '🔄 근무일 변경', wd: '📅 활동일', zone: '🗺 구역', site: '🏠 경로당 현황판', moim: '👥 모임 명단', edu: '🎓 교육 출석', count: '👥 인원 세기', search: '🔍 이름 찾기', board: '⚠️ 감점 현황', diary: '📝 활동일지', tools: '➕ 신규등록', stats: '📊 통계', ui: '🛠️ 설정', me: '👤 현장 점검자 정보', bk: '💾 백업', gg: '☁️ 구글 연결' };
+const MV_BASE = { chg: '🔄 근무일 변경', wd: '📅 활동일', zone: '🗺 구역', site: '🏠 경로당 현황판', edu: '🎓 교육 출석', search: '🔍 이름 찾기', board: '⚠️ 감점 현황', diary: '📝 활동일지', tools: '➕ 신규등록', stats: '📊 통계', ui: '🛠️ 설정', me: '👤 현장 점검자 정보', bk: '💾 백업', gg: '☁️ 구글 연결' };
 const MV_IDS = Object.keys(MV_BASE);
-const MV_DEF = { order: ['site','chg','wd','zone','search','diary','tools','g:edu','g:stat','g:set'], groups: { edu: { name: '교육 출석', items: ['count','edu','moim'] }, stat: { name: '통계', items: ['stats','board'] }, set: { name: '설정', items: ['ui','me','bk','gg'] } }, names: {} };
+const MV_DEF = { order: ['site','chg','wd','zone','search','diary','tools','g:edu','g:stat','g:set'], groups: { edu: { name: '교육 출석', items: ['edu'] }, stat: { name: '통계', items: ['stats','board'] }, set: { name: '설정', items: ['ui','me','bk','gg'] } }, names: {} };
 let mvL = (() => { try { return JSON.parse(localStorage.getItem('jinan_layout')) || null; } catch(e) { return null; } })();
 function mvFix(){
   // 잘못되거나 새로 생긴 칸도 빠짐없이
@@ -11320,7 +11026,7 @@ setTimeout(() => {
 // ---------- 🪟 창 기억: 화면을 내렸다 올려 앱이 다시 불러와져도, 열려 있던 창을 다시 엶 ----------
 (() => {
   const KEY = 'jinan_keep_win';
-  const FNS = ['openWorkdays','openNote','openZone','openQuickChange','openAddExclude','showPenalty','showClose','openMyTowns','openGuessFix','openBulkGuide','openAddrGuide','openGroupSms','openModal','openCounter','openCatOrder','openMoim','openEduCheck','openEduAttend','openHelp','showShort','openEduHours','showStats','openItemCfg','openTrip','openHistory','showPenReasons','openZoneAtt'];
+  const FNS = ['openWorkdays','openNote','openZone','openQuickChange','openAddExclude','showPenalty','showClose','openMyTowns','openGuessFix','openBulkGuide','openAddrGuide','openGroupSms','openModal','openCatOrder','openEduCheck','openEduAttend','openHelp','showShort','openEduHours','showStats','openItemCfg','openTrip','openHistory','showPenReasons','openZoneAtt'];
   const get = () => { try { return sessionStorage.getItem(KEY); } catch(e) { return null; } };
   const put = v => { try { v == null ? sessionStorage.removeItem(KEY) : sessionStorage.setItem(KEY, v); } catch(e) {} };
   const enc = a => a.map(x => x && typeof x === 'object' && x.id !== undefined ? { o: 1, id: x.id } : x);
