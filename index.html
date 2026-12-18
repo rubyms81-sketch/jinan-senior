@@ -443,7 +443,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <body>
 <div id="login-gate" style="display:flex;position:fixed;inset:0;z-index:99999;background:#f7fafc;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#1a365d;margin-bottom:12px;">진안군 노인회 일자리 현장 점검</div><div id="login-msg" style="color:#4a5568;margin-bottom:18px;line-height:1.6;">로그인 확인 중입니다…</div><button type="button" onclick="cloudLogin()" style="padding:12px 22px;border-radius:10px;border:none;background:#2b6cb0;color:#fff;font-size:1.05rem;font-weight:700;">구글 계정으로 로그인</button><div style="margin-top:14px;color:#718096;font-size:.9rem;line-height:1.5;">로그인하면 컴퓨터와 휴대폰에서 같은 자료를 봅니다.</div></div>
 
-<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-555</span></div></header>
+<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-556</span></div></header>
 <div id="wx-layer" aria-hidden="true"></div>
 
 <div class="container">
@@ -3388,7 +3388,18 @@ function bizCardsHtml(){
   const row = kind => `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px;">${BIZ_Q.filter(b => b[2] === kind).map(card).join('')}</div>`;
   let detail = '';
   const b0 = BIZ_Q.find(b => b[0] === sel);
-  if (b0) {
+  const sq = siteQuotaAll()[sel];
+  if (b0 && sq) {   // (v556) 수요처 카드: 배정·현재, 이름은 한 줄에 이어 씀
+    const sites = [...new Set([...Object.keys(sq), ...(who[sel] || []).map(p => seniorOf(p))])];
+    const body = sites.map(site => {
+      const pl = Number(sq[site]) || 0, men = (who[sel] || []).filter(p => seniorOf(p) === site);
+      return `<div style="border:1px solid #cbd5e0;border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#fff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:bold;font-size:.9rem;"><span style="min-width:0;overflow-wrap:anywhere;">${esc(site)}</span><span style="white-space:nowrap;">배정 ${pl}명 · <span style="${men.length < pl ? 'color:#c53030;' : ''}">현재 ${men.length}명</span></span></div>
+        <div style="font-size:.85rem;margin-top:4px;line-height:1.5;color:#2d3748;">${men.length ? men.map(p => esc(p.name)).join(', ') : '<span style="color:#718096;">없음</span>'}</div></div>`;
+    }).join('');
+    const total = Object.values(sq).reduce((a, b) => a + (Number(b) || 0), 0);
+    detail = `<div style="border:2px solid #718096;border-radius:10px;padding:8px;margin-top:4px;background:#f7fafc;"><div style="font-weight:bold;margin-bottom:6px;">▼ ${b0[1]} · 배정 ${total}명 / 현재 ${cur[sel] || 0}명</div>${body}</div>`;
+  } else if (b0) {
     const plan = planOf(b0), now = cur[sel] || 0;
     const trs = QROWS.filter(r => Number((q[r] || {})[sel]) || (who[sel] || []).some(p => p.town === r)).map(r => {
       const pl = Number((q[r] || {})[sel]) || 0, cn = (who[sel] || []).filter(p => p.town === r).length;
@@ -7146,17 +7157,22 @@ const BIZ_MONITOR = ['보육시설도우미', '공공복지시설'];   // (v555)
 function bizGridRows(g, pick){
   const out = [];
   const hi = g.findIndex(r => r.some(c => String(c).replace(/\s/g, '').includes('배정')));
+  out.siteQ = {};   // (v556) 수요처별 배정 인원
   if (hi < 0) return out;
   const hd = g[hi].map(c => String(c).replace(/\s/g, ''));
   const sc0 = hd.findIndex(x => /수요처|구장명/.test(x));
   const sc = sc0 >= 0 ? sc0 : 1;
-  const nameStart = hd.findIndex(x => x.includes('배정')) + 1;
+  const qc = hd.findIndex(x => x.includes('배정'));
+  const nameStart = qc + 1;
   let fac = '';
   g.slice(hi + 1).forEach(r => {
     const no = String(r[0] || '').trim();
     if (no === '합계') { fac = ''; return; }
     const sv = String(r[sc] || '').trim();
-    if (no !== '' && !isNaN(no) && sv) fac = sv;
+    if (no !== '' && !isNaN(no) && sv) {
+      fac = sv;
+      out.siteQ[fac.replace('꿈드래', '꿈두레')] = Number(String(r[qc] || '').replace(/[^0-9]/g, '')) || 0;
+    }
     if (!fac) return;
     for (let k = nameStart; k < r.length; k++) {
       const nm = String(r[k] || '').trim();
@@ -7166,6 +7182,8 @@ function bizGridRows(g, pick){
   return out;
 }
 // (v555) 시설 이름 첫 글자(예: 동향 작은목욕탕 → 동향면), 맞는 면이 없으면 진안읍
+// (v556) 수요처별 배정 저장: { 사업키: { 수요처: 배정 인원 } }
+function siteQuotaAll(){ try { const v = JSON.parse(load('jinan_site_quota') || '{}'); return v && typeof v === 'object' ? v : {}; } catch(e) { return {}; } }
 function bizTownOf(site){
   const t = String(site || '').trim().split(/\s+/)[0] || '';
   const hit = TOWNS.find(x => x.replace(/[읍면]$/, '') === t);
@@ -7184,6 +7202,7 @@ function bizSheetImport(input, pick){
       if (!sns.length) return notify(`엑셀에서 "${pick}" 시트를 찾지 못했어요.\n파일을 확인해 주세요.`);
       const g = XLSX.utils.sheet_to_json(wb.Sheets[sns[0]], {header:1, defval:'', raw:false});
       const rows = [];   // {name, senior(경로당 이름), b6, phone, addr}
+      let siteQ = null;   // (v556) 수요처별 배정
       if (pick === '보육시설도우미') {
         const h = g.findIndex(r => r.some(c => String(c).replace(/\s/g, '') === '성명'));
         if (h < 0) return notify('"성명" 칸을 찾지 못했어요.');
@@ -7197,12 +7216,12 @@ function bizSheetImport(input, pick){
       } else {
         // (v555) 공공복지시설·취약계층지원·노인체육시설: 수요처(구장명) 줄 아래 신청자 이름 (같은 사업 시트 모두)
         const seen = new Set();
-        sns.forEach(sn => bizGridRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false}), pick).forEach(r => {
-          const key = r.name + '|' + r.senior;
-          if (seen.has(key)) return; seen.add(key); rows.push({ name: r.name, senior: r.senior, b6: '', phone: '', addr: '', town: r.town });
-        }));
+        siteQ = {};
+        sns.forEach(sn => { const gr = bizGridRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false}), pick); Object.assign(siteQ, gr.siteQ || {});
+          gr.forEach(r => { const key = r.name + '|' + r.senior; if (seen.has(key)) return; seen.add(key); rows.push({ name: r.name, senior: r.senior, b6: '', phone: '', addr: '', town: r.town }); }); });
       }
       if (!rows.length) return notify('명단을 찾지 못했어요.\n파일 양식을 확인해 주세요.');
+      if (siteQ) { const sq = siteQuotaAll(); sq[BIZ_KEY(pick)] = siteQ; store('jinan_site_quota', JSON.stringify(sq)); }   // (v556)
       let added = 0, same = 0;
       rows.forEach(r => {
         const dup = participants.some(p => p.name === r.name && p.town === (r.town || '진안읍') && seniorOf(p) === r.senior);
