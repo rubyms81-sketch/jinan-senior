@@ -8998,30 +8998,42 @@ function setToggle(){
 }
 // 면별 배정 인원 (이 휴대폰에 저장, 마감 엑셀 "면별 배정 인원" 시트)
 function quotaAll(){ try { return JSON.parse(localStorage.getItem('jinan_quota') || '{}') || {}; } catch(e) { return {}; } }
+// (v547) 2027 면별 배정 인원: 공익(경로당·공공·체육·취약) / 역량(응급·안전·맥가이버·보육)
+const BIZ_Q = [['경','경로당','공'],['공','공공','공'],['체','체육','공'],['취','취약','공'],['응','응급','역'],['안','안전','역'],['맥','맥가이버','역'],['보','보육','역']];
+const QROWS = [...TOWNS, '진안(본부)', '시설', '개별'];
+const QSEED = {
+  '진안읍':{경:140,공:2,체:12,취:2,응:12,안:5,맥:4}, '용담면':{경:28,공:3,체:4,응:2,안:1,맥:2}, '안천면':{경:38,공:2,체:4,응:4,안:2,맥:2},
+  '동향면':{경:58,공:5,체:10,취:4,응:4,안:3,맥:2}, '상전면':{경:35,체:2,공:1,응:2,안:2,맥:2}, '백운면':{경:65,체:2,공:8,취:2,응:4,안:2,맥:2},
+  '성수면':{경:59,체:2,공:2,취:2,응:4,안:2,맥:2}, '마령면':{경:54,체:4,공:3,취:6,응:4,안:2,맥:2}, '부귀면':{경:80,체:6,공:5,취:3,응:4,안:3,맥:2},
+  '정천면':{경:36,체:2,공:1,응:2,안:2,맥:2}, '주천면':{경:58,체:4,취:4,응:6,안:2,맥:2},
+  '진안(본부)':{공:30}, '시설':{보:12}, '개별':{경:22}
+};
+const QSEED_VER = 'q2027-2';
+function quotaNew(){
+  try {
+    if (localStorage.getItem('jinan_quota2_ver') !== QSEED_VER) { localStorage.setItem('jinan_quota2', JSON.stringify(QSEED)); localStorage.setItem('jinan_quota2_ver', QSEED_VER); }
+    return JSON.parse(localStorage.getItem('jinan_quota2') || '{}') || {};
+  } catch(e) { return {}; }
+}
 function drawQuota(){
   const box = document.getElementById('quota-box'); if (!box) return;
-  const q = quotaAll();
-  box.innerHTML = TOWNS.map(t => `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
-    <b style="width:60px;flex:none;">${t}</b>
-    <input type="number" min="0" inputmode="numeric" placeholder="인원" data-q="${t}|n" value="${q[t] && q[t].n != null ? q[t].n : ''}" style="flex:1;min-width:0;margin:0;">
-    <input type="number" min="0" inputmode="numeric" placeholder="게이트볼" data-q="${t}|g" value="${q[t] && q[t].g != null ? q[t].g : ''}" style="flex:1;min-width:0;margin:0;">
-  </div>`).join('') + `<button type="button" id="quota-save" class="full" style="margin-top:8px;">저장</button>`;
+  const q = quotaNew();
+  const tot = k => QROWS.reduce((n, r) => n + (Number((q[r] || {})[k]) || 0), 0);
+  const cell = (r, k) => `<td><input type="number" min="0" inputmode="numeric" data-q2="${esc(r)}|${k}" value="${(q[r] && q[r][k] != null) ? q[r][k] : ''}" style="width:52px;padding:4px;margin:0;text-align:center;"></td>`;
+  const head = `<tr><th>면</th>${BIZ_Q.map(b => `<th style="background:${b[2]==='공'?'#dcfce7':'#dbeafe'};">${b[1]}</th>`).join('')}</tr>`;
+  const sum = `<tr style="font-weight:bold;"><td>합계</td>${BIZ_Q.map(b => `<td style="text-align:center;">${tot(b[0])}명</td>`).join('')}</tr>`;
+  box.innerHTML = `<div class="tblwrap"><table style="font-size:.85rem;border-collapse:collapse;"><tr><th colspan="9" style="text-align:left;">🟢 공익 · 🔵 역량 (2027 배정 인원)</th></tr>${head}${QROWS.map(r => `<tr><td style="white-space:nowrap;">${esc(r)}</td>${BIZ_Q.map(b => cell(r, b[0])).join('')}</tr>`).join('')}${sum}</table></div>
+  <div class="muted" style="font-size:.85rem;margin-top:4px;">총 공익 ${BIZ_Q.filter(b=>b[2]==='공').reduce((n,b)=>n+tot(b[0]),0)}명 · 총 역량 ${BIZ_Q.filter(b=>b[2]==='역').reduce((n,b)=>n+tot(b[0]),0)}명</div>
+  <button type="button" id="quota-save" class="full" style="margin-top:8px;">저장</button>`;
 }
-let quotaDirty = false;
-function setQuotaDirty(on){ quotaDirty = on; }   // 단추 글씨는 늘 "저장"
 function quotaChange(e){
-  const el = e.target; if (!el.dataset || !el.dataset.q) return;
-  const [t, kind] = el.dataset.q.split('|');
-  const q = quotaAll(); q[t] = q[t] || {};
-  const old = q[t][kind] ?? null;
+  const el = e.target; if (!el.dataset || !el.dataset.q2) return;
+  const [r, k] = el.dataset.q2.split('|');
+  const q = quotaNew(); q[r] = q[r] || {};
   const v = el.value === '' ? null : Math.max(0, parseInt(el.value, 10) || 0);
-  q[t][kind] = v;
-  try { localStorage.setItem('jinan_quota', JSON.stringify(q)); } catch(_) {}
-  if (old !== v) {
-    el.value = v == null ? '' : v;
-    saveData(false); renderZones();   // 구역 줄 바로 다시 그림 (배정 모자람 표시)
-    logEvent('배정 인원', null, `${t} ${kind === 'g' ? '게이트' : '일반'} 배정 ${old ?? '-'} → ${v ?? '-'}`, today());
-  }
+  const old = q[r][k] ?? null;
+  q[r][k] = v; localStorage.setItem('jinan_quota2', JSON.stringify(q));
+  if (old !== v) logEvent('배정 인원', null, `${r} ${(BIZ_Q.find(b => b[0] === k) || [])[1] || k} 배정 ${old ?? '-'} → ${v ?? '-'}`, today());
 }
 document.addEventListener('DOMContentLoaded', () => {
   applySetOrder(); drawQuota();
@@ -9031,13 +9043,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setHideApply(); renderUI();
   const qb = document.getElementById('quota-box');
   if (qb) {
-    qb.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.q) setQuotaDirty(true); });
     qb.addEventListener('change', quotaChange);
-    qb.addEventListener('click', e => {
-      if (e.target.id !== 'quota-save') return;
-      qb.querySelectorAll('input[data-q]').forEach(el => quotaChange({ target: el }));
-      setQuotaDirty(false); renderZones(); notify('✔ 면별 배정 인원을 저장했어요.');
-    });
+    qb.addEventListener('click', e => { if (e.target.id !== 'quota-save') return; qb.querySelectorAll('input[data-q2]').forEach(el => quotaChange({ target: el })); notify('✔ 면별 배정 인원을 저장했어요.'); });
   }
 });
 // (v534) 📝 활동일지 제출 체크 (말일에 걷을 때): 구역 안 경로당별로 이번 달 낸 분을 체크. 저장: p.diary = {'YYYY-MM': 낸 날}
