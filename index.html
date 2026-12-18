@@ -443,7 +443,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <body>
 <div id="login-gate" style="display:flex;position:fixed;inset:0;z-index:99999;background:#f7fafc;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#1a365d;margin-bottom:12px;">진안군 노인회 일자리 현장 점검</div><div id="login-msg" style="color:#4a5568;margin-bottom:18px;line-height:1.6;">로그인 확인 중입니다…</div><button type="button" onclick="cloudLogin()" style="padding:12px 22px;border-radius:10px;border:none;background:#2b6cb0;color:#fff;font-size:1.05rem;font-weight:700;">구글 계정으로 로그인</button><div style="margin-top:14px;color:#718096;font-size:.9rem;line-height:1.5;">로그인하면 컴퓨터와 휴대폰에서 같은 자료를 봅니다.</div></div>
 
-<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-554</span></div></header>
+<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-555</span></div></header>
 <div id="wx-layer" aria-hidden="true"></div>
 
 <div class="container">
@@ -3375,7 +3375,7 @@ const BIZ_KEY = n => { const s0 = String(n || '').replace(/\s/g, ''); if (/보�
 function bizCardsHtml(){
   const q = quotaNew(), cur = {}, sel = load('jinan_bizsel') || '';
   const who = {};   // 사업별 현재 명단
-  participants.filter(counted).forEach(p => { const k = BIZ_KEY(seniorOf(p)); cur[k] = (cur[k] || 0) + 1; (who[k] = who[k] || []).push(p); });
+  participants.filter(counted).forEach(p => { const k = BIZ_KEY(p.biz || seniorOf(p)); cur[k] = (cur[k] || 0) + 1; (who[k] = who[k] || []).push(p); });
   const planOf = b => QROWS.reduce((n, r) => n + (Number((q[r] || {})[b[0]]) || 0), 0);
   const card = b => {
     const plan = planOf(b), now = cur[b[0]] || 0, ok = now >= plan && plan > 0, on = sel === b[0];
@@ -7140,7 +7140,37 @@ function saveBizCheck(pick, bz){
 }
 
 // (v411) 보육시설도우미·공공복지시설: 진안읍 시설 경로당의 사람으로 넣음 (경로당지킴이와 같은 점검·조끼·명찰)
-const BIZ_SHEET_ONLY = ['보육시설도우미', '공공복지시설'];
+const BIZ_SHEET_ONLY = ['보육시설도우미', '공공복지시설', '취약계층지원', '노인체육시설'];
+const BIZ_MONITOR = ['보육시설도우미', '공공복지시설'];   // (v555) 도우미 팀장을 만드는 사업
+// (v555) 수요처·구장명 칸 아래 신청자 이름(가로 여러 칸, 다음 줄 이어짐)을 읽음. 번호 줄의 시설을 다음 줄에도 씀
+function bizGridRows(g, pick){
+  const out = [];
+  const hi = g.findIndex(r => r.some(c => String(c).replace(/\s/g, '').includes('배정')));
+  if (hi < 0) return out;
+  const hd = g[hi].map(c => String(c).replace(/\s/g, ''));
+  const sc0 = hd.findIndex(x => /수요처|구장명/.test(x));
+  const sc = sc0 >= 0 ? sc0 : 1;
+  const nameStart = hd.findIndex(x => x.includes('배정')) + 1;
+  let fac = '';
+  g.slice(hi + 1).forEach(r => {
+    const no = String(r[0] || '').trim();
+    if (no === '합계') { fac = ''; return; }
+    const sv = String(r[sc] || '').trim();
+    if (no !== '' && !isNaN(no) && sv) fac = sv;
+    if (!fac) return;
+    for (let k = nameStart; k < r.length; k++) {
+      const nm = String(r[k] || '').trim();
+      if (nm && /[가-힣]/.test(nm)) out.push({ name: nm, senior: fac.replace('꿈드래', '꿈두레'), town: bizTownOf(fac) });
+    }
+  });
+  return out;
+}
+// (v555) 시설 이름 첫 글자(예: 동향 작은목욕탕 → 동향면), 맞는 면이 없으면 진안읍
+function bizTownOf(site){
+  const t = String(site || '').trim().split(/\s+/)[0] || '';
+  const hit = TOWNS.find(x => x.replace(/[읍면]$/, '') === t);
+  return hit || '진안읍';
+}
 function bizSheetImport(input, pick){
   const file = input.files && input.files[0]; input.value = '';
   if (!file) return;
@@ -7150,9 +7180,9 @@ function bizSheetImport(input, pick){
   reader.onload = e => {
     try {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
-      const sn = wb.SheetNames.find(x => x.replace(/\s/g, '').includes(pick));
-      if (!sn) return notify(`엑셀에서 "${pick}" 시트를 찾지 못했어요.\n파일을 확인해 주세요.`);
-      const g = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false});
+      const sns = wb.SheetNames.filter(x => x.replace(/\s/g, '').includes(pick));   // (v555) 같은 사업 시트는 모두 읽음
+      if (!sns.length) return notify(`엑셀에서 "${pick}" 시트를 찾지 못했어요.\n파일을 확인해 주세요.`);
+      const g = XLSX.utils.sheet_to_json(wb.Sheets[sns[0]], {header:1, defval:'', raw:false});
       const rows = [];   // {name, senior(경로당 이름), b6, phone, addr}
       if (pick === '보육시설도우미') {
         const h = g.findIndex(r => r.some(c => String(c).replace(/\s/g, '') === '성명'));
@@ -7165,29 +7195,23 @@ function bizSheetImport(input, pick){
           rows.push({ name, senior: fac.replace('꿈드래', '꿈두레'), b6: String(r[cR] || '').replace(/[^0-9]/g, '').slice(0, 6), phone: String(r[cP] || '').replace(/[^0-9]/g, ''), addr: String(r[cA] || '').replace(/\s+/g, ' ').trim() });
         });
       } else {
-        // 공공복지시설: 번호·시설명 줄 아래로 신청자 이름이 가로 여러 칸, 다음 줄에 이어짐
-        let fac = '';
-        g.forEach(r => {
-          const no = String(r[0] || '').trim(), fn = String(r[1] || '').trim();
-          if (no === '합계') { fac = ''; return; }
-          if (no !== '' && !isNaN(no) && fn) fac = fn;
-          if (!fac) return;
-          for (let k = 3; k < r.length; k++) {
-            const nm = String(r[k] || '').trim();
-            if (nm && /[가-힣]/.test(nm)) rows.push({ name: nm, senior: fac.replace('꿈드래', '꿈두레'), b6: '', phone: '', addr: '' });
-          }
-        });
+        // (v555) 공공복지시설·취약계층지원·노인체육시설: 수요처(구장명) 줄 아래 신청자 이름 (같은 사업 시트 모두)
+        const seen = new Set();
+        sns.forEach(sn => bizGridRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false}), pick).forEach(r => {
+          const key = r.name + '|' + r.senior;
+          if (seen.has(key)) return; seen.add(key); rows.push({ name: r.name, senior: r.senior, b6: '', phone: '', addr: '', town: r.town });
+        }));
       }
       if (!rows.length) return notify('명단을 찾지 못했어요.\n파일 양식을 확인해 주세요.');
       let added = 0, same = 0;
       rows.forEach(r => {
-        const dup = participants.some(p => p.name === r.name && p.town === '진안읍' && seniorOf(p) === r.senior);
+        const dup = participants.some(p => p.name === r.name && p.town === (r.town || '진안읍') && seniorOf(p) === r.senior);
         if (dup) { same++; return; }
-        participants.push({ id: Date.now() + Math.random(), town: '진안읍', senior: r.senior, name: r.name, ...(r.b6 ? { b6: r.b6 } : {}), phone: r.phone ? fmtPhone(r.phone) : '', address: r.addr, regDay: today(), quit: false, logs: [], biz: pick });
+        participants.push({ id: Date.now() + Math.random(), town: r.town || '진안읍', senior: r.senior, name: r.name, ...(r.b6 ? { b6: r.b6 } : {}), phone: r.phone ? fmtPhone(r.phone) : '', address: r.addr, regDay: today(), quit: false, logs: [], biz: pick });
         added++;
       });
       // 팀장 고르기에도 도우미 팀장으로 등록 (보육시설도우미·공공복지시설도우미, 담당 경로당 = 이 명단의 시설)
-      { const mName = pick === '보육시설도우미' ? '보육시설도우미' : '공공복지시설도우미';
+      if (BIZ_MONITOR.includes(pick)) { const mName = pick === '보육시설도우미' ? '보육시설도우미' : '공공복지시설도우미';
         const sites = [...new Set(rows.map(r => r.senior))].map(sn => ({ town: '진안읍', senior: sn }));
         let m = monitors.find(x => x.name === mName && x.town === '진안읍');
         if (!m) { monitors.push(m = { id: Date.now() + Math.random(), town: '진안읍', name: mName, phone: '', addr: '', car: '', carNo: '', sites: [] }); logEvent('팀장 등록', null, `진안읍 ${mName} (시설 명단 가져오기)`); }
@@ -7196,7 +7220,7 @@ function bizSheetImport(input, pick){
         saveMonitors(); }
       saveData();
       logEvent('시설 명단', null, `${pick} ${added}명 넣음 (진안읍, 이미 있던 ${same}명은 그대로)`);
-      notify(`${pick} 명단을 넣었어요.\n새로 넣은 분 ${added}명 · 이미 있던 분 ${same}명\n\n진안읍 경로당 고르기에서 시설을 고르면 됩니다.`);
+      notify(`${pick} 명단을 넣었어요.\n새로 넣은 분 ${added}명 · 이미 있던 분 ${same}명\n\n사업현황에서 확인할 수 있어요.`);
     } catch (err) { notify('엑셀을 읽지 못했어요.\n파일을 확인해 주세요.'); }
   };
   reader.readAsArrayBuffer(file);
