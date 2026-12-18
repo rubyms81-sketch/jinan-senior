@@ -492,7 +492,7 @@ body.ord-hide .ord-btn { display: none !important; }
   <!-- 🏠 경로당 현황판: 화면 배치의 독립 칸 (구역 밖에서 꾹 눌러 옮김, 사용자 요청, 2026-11-09) -->
   <div class="card" id="site-card" data-mv="site" style="padding:12px 14px;">
     <details id="site-all" open>
-    <summary class="mv-t" style="font-weight:bold;cursor:pointer;list-style:none;display:flex;align-items:center;">🏠 경로당 현황판 <span class="chg-arrow" style="margin-left:auto;"></span></summary>
+    <summary class="mv-t" style="font-weight:bold;cursor:pointer;list-style:none;display:flex;align-items:center;">🏠 사업현황 <span class="chg-arrow" style="margin-left:auto;"></span></summary>
     <div id="site-top" style="margin-top:8px;"></div>
     <details class="chg-box" id="site-det" style="margin-top:8px;border-top:none;padding-top:0;">
     <summary><span style="font-weight:bold;">📋 경로당 표 · 다른 읍·면 보기</span><span class="chg-arrow"></span></summary>
@@ -3374,18 +3374,34 @@ document.addEventListener('toggle', e => { if (e.target && e.target.id === 'sb-r
 // (v549) 경로당 현황판 맨 위 8칸: 공익(초록) / 역량(파랑) 사업별 현재·배정 인원
 const BIZ_KEY = n => { const s0 = String(n || '').replace(/\s/g, ''); if (/보육|어린이집/.test(s0)) return '보'; if (/응급|안심지킴이/.test(s0)) return '응'; if (/안전모니터링/.test(s0)) return '안'; if (/맥가이버/.test(s0)) return '맥'; if (/체육|게이트볼|파크골프/.test(s0)) return '체'; if (/공공복지/.test(s0)) return '공'; if (/취약/.test(s0)) return '취'; return '경'; };
 function bizCardsHtml(){
-  const q = quotaNew(), cur = {};
-  participants.filter(counted).forEach(p => { const k = BIZ_KEY(seniorOf(p)); cur[k] = (cur[k] || 0) + 1; });
+  const q = quotaNew(), cur = {}, sel = load('jinan_bizsel') || '';
+  const who = {};   // 사업별 현재 명단
+  participants.filter(counted).forEach(p => { const k = BIZ_KEY(seniorOf(p)); cur[k] = (cur[k] || 0) + 1; (who[k] = who[k] || []).push(p); });
+  const planOf = b => QROWS.reduce((n, r) => n + (Number((q[r] || {})[b[0]]) || 0), 0);
   const card = b => {
-    const plan = QROWS.reduce((n, r) => n + (Number((q[r] || {})[b[0]]) || 0), 0), now = cur[b[0]] || 0, ok = now >= plan && plan > 0;
+    const plan = planOf(b), now = cur[b[0]] || 0, ok = now >= plan && plan > 0, on = sel === b[0];
     const col = b[2] === '공' ? ['#38a169', '#f0fff4'] : ['#3182ce', '#ebf8ff'];
-    return `<div style="border:2px solid ${col[0]};background:${col[1]};border-radius:10px;padding:6px 2px;text-align:center;min-width:0;">
+    return `<div data-biz="${b[0]}" style="cursor:pointer;border:${on ? 3 : 2}px solid ${col[0]};background:${col[1]};border-radius:10px;padding:6px 2px;text-align:center;min-width:0;${on ? 'box-shadow:0 0 0 2px #fff inset;' : ''}">
       <div style="font-size:1rem;">${ok ? '✔' : '⚠'}</div>
       <div style="font-weight:bold;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b[1]}</div>
       <div style="font-size:.85rem;">${now}명 / <span style="color:#c53030;">${plan}명</span></div></div>`;
   };
   const row = kind => `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px;">${BIZ_Q.filter(b => b[2] === kind).map(card).join('')}</div>`;
-  return row('공') + row('역');
+  let detail = '';
+  const b0 = BIZ_Q.find(b => b[0] === sel);
+  if (b0) {
+    const plan = planOf(b0), now = cur[sel] || 0;
+    const trs = QROWS.filter(r => Number((q[r] || {})[sel]) || (who[sel] || []).some(p => p.town === r)).map(r => {
+      const pl = Number((q[r] || {})[sel]) || 0, cn = (who[sel] || []).filter(p => p.town === r).length;
+      return `<tr><td style="border:1px solid #bbb;padding:3px 6px;text-align:left;">${esc(r)}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">${pl}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;${cn < pl ? 'color:#c53030;font-weight:bold;' : ''}">${cn}</td></tr>`;
+    }).join('');
+    const names = (who[sel] || []).map(p => `${esc(p.name)}(${esc(p.town || '')})`).join(', ') || '없음';
+    detail = `<div style="border:2px solid #718096;border-radius:10px;padding:8px;margin-top:4px;background:#fff;">
+      <div style="font-weight:bold;margin-bottom:6px;">▼ ${b0[1]} · 배정 ${plan}명 / 현재 ${now}명</div>
+      <table style="border-collapse:collapse;width:100%;font-size:.88rem;"><tr style="background:#f7fafc;font-weight:bold;"><td style="border:1px solid #bbb;padding:3px 6px;">면·구분</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">배정</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">현재</td></tr>${trs || '<tr><td colspan="3" style="border:1px solid #bbb;padding:4px;">배정 없음</td></tr>'}</table>
+      <div style="font-size:.85rem;margin-top:6px;"><b>현재 명단:</b> ${names}</div></div>`;
+  }
+  return row('공') + row('역') + detail;
 }
 function renderSiteBoard(){   // (v458) 내 담당 면은 위에 항상 보이고, 나머지 읍·면은 접기 칸 안
   const box = document.getElementById('site-board'), top = document.getElementById('site-top'); if (!box || !top) return;
@@ -9059,6 +9075,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const ob = document.getElementById('set-order-btn'); if (ob) ob.onclick = setToggle;
   const hb = document.getElementById('set-hide-btn'); if (hb) hb.onclick = setHideToggle;
   setHideApply(); renderUI();
+  const st = document.getElementById('site-top');
+  if (st) st.addEventListener('click', e => { const c = e.target.closest('[data-biz]'); if (!c) return; const k = c.dataset.biz; store('jinan_bizsel', load('jinan_bizsel') === k ? '' : k); renderSiteBoard(); });
   const sa = document.getElementById('site-all');
   if (sa) { sa.open = load('jinan_site_open') !== '0'; sa.addEventListener('toggle', () => store('jinan_site_open', sa.open ? '1' : '0')); }
   const qb = document.getElementById('quota-box');
@@ -10840,7 +10858,7 @@ document.getElementById('st-from').value = '1'; document.getElementById('st-to')
 document.getElementById('nq-from').value = monthKey() + '-01'; document.getElementById('nq-to').value = today();
 // 태어난 해를 적어 둔 분은 해가 바뀌면 나이도 저절로 바뀜
 // ---------- 🧩 화면 배치: 칸 제목을 꾹 눌러 옮기기·겹쳐서 묶기·이름 바꾸기 (이 휴대폰에만 저장, jinan_layout) ----------
-const MV_BASE = { chg: '🔄 근무일 변경', wd: '📅 활동일', zone: '🗺 구역', site: '🏠 경로당 현황판', search: '🔍 이름 찾기', board: '⚠️ 감점 현황', diary: '📝 활동일지', tools: '➕ 신규등록', stats: '📊 통계', ui: '🛠️ 설정', me: '👤 현장 점검자 정보', bk: '💾 백업', gg: '☁️ 구글 연결' };
+const MV_BASE = { chg: '🔄 근무일 변경', wd: '📅 활동일', zone: '🗺 구역', site: '🏠 사업현황', search: '🔍 이름 찾기', board: '⚠️ 감점 현황', diary: '📝 활동일지', tools: '➕ 신규등록', stats: '📊 통계', ui: '🛠️ 설정', me: '👤 현장 점검자 정보', bk: '💾 백업', gg: '☁️ 구글 연결' };
 const MV_IDS = Object.keys(MV_BASE);
 const MV_DEF = { order: ['site','chg','wd','zone','search','diary','tools','g:stat','g:set'], groups: { stat: { name: '통계', items: ['stats','board'] }, set: { name: '설정', items: ['ui','me','bk','gg'] } }, names: {} };
 let mvL = (() => { try { return JSON.parse(localStorage.getItem('jinan_layout')) || null; } catch(e) { return null; } })();
