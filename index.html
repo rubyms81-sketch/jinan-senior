@@ -443,7 +443,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <body>
 <div id="login-gate" style="display:flex;position:fixed;inset:0;z-index:99999;background:#f7fafc;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#1a365d;margin-bottom:12px;">진안군 노인회 일자리 현장 점검</div><div id="login-msg" style="color:#4a5568;margin-bottom:18px;line-height:1.6;">로그인 확인 중입니다…</div><button type="button" onclick="cloudLogin()" style="padding:12px 22px;border-radius:10px;border:none;background:#2b6cb0;color:#fff;font-size:1.05rem;font-weight:700;">구글 계정으로 로그인</button><div style="margin-top:14px;color:#718096;font-size:.9rem;line-height:1.5;">로그인하면 컴퓨터와 휴대폰에서 같은 자료를 봅니다.</div></div>
 
-<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-556</span></div></header>
+<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-557</span></div></header>
 <div id="wx-layer" aria-hidden="true"></div>
 
 <div class="container">
@@ -3403,13 +3403,14 @@ function bizCardsHtml(){
     const plan = planOf(b0), now = cur[sel] || 0;
     const trs = QROWS.filter(r => Number((q[r] || {})[sel]) || (who[sel] || []).some(p => p.town === r)).map(r => {
       const pl = Number((q[r] || {})[sel]) || 0, cn = (who[sel] || []).filter(p => p.town === r).length;
-      return `<tr><td style="border:1px solid #bbb;padding:3px 6px;text-align:left;">${esc(r)}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">${pl}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;${cn < pl ? 'color:#c53030;font-weight:bold;' : ''}">${cn}</td></tr>`;
+      return `<tr><td style="border:1px solid #bbb;padding:3px 6px;text-align:left;">${esc(r)}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">${pl}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;${cn < pl ? 'color:#c53030;font-weight:bold;' : ''}">${cn}</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;white-space:nowrap;${cn < pl ? 'color:#c53030;font-weight:bold;' : cn > pl ? 'color:#2b6cb0;' : 'color:#718096;'}">${cn < pl ? '모자람 ' + (pl - cn) : cn > pl ? '넘침 +' + (cn - pl) : '같음'}</td></tr>`;
     }).join('');
     detail = `<div style="border:2px solid #718096;border-radius:10px;padding:8px;margin-top:4px;background:#fff;">
       <div style="font-weight:bold;margin-bottom:6px;">▼ ${b0[1]} · 배정 ${plan}명 / 현재 ${now}명</div>
-      <table style="border-collapse:collapse;width:100%;font-size:.88rem;"><tr style="background:#f7fafc;font-weight:bold;"><td style="border:1px solid #bbb;padding:3px 6px;">면·구분</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">배정</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">현재</td></tr>${trs || '<tr><td colspan="3" style="border:1px solid #bbb;padding:4px;">배정 없음</td></tr>'}</table>
+      <table style="border-collapse:collapse;width:100%;font-size:.88rem;"><tr style="background:#f7fafc;font-weight:bold;"><td style="border:1px solid #bbb;padding:3px 6px;">면·구분</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">배정</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">현재</td><td style="border:1px solid #bbb;padding:3px 6px;text-align:center;">차이</td></tr>${trs || '<tr><td colspan="4" style="border:1px solid #bbb;padding:4px;">배정 없음</td></tr>'}</table>
       </div>`;
   }
+  if (detail) detail += `<button type="button" class="secondary full" data-biz-xl="${sel}" style="margin:6px 0 0;">📥 명단 엑셀 받기 (지금 명단)</button>`;   // (v557)
   return row('공') + row('역') + detail;
 }
 function renderSiteBoard(){   // (v458) 내 담당 면은 위에 항상 보이고, 나머지 읍·면은 접기 칸 안
@@ -3558,6 +3559,9 @@ function openZone(id){
       <div id="zn-manage">
         <div style="padding-top:8px;">
       <div style="display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px;"><button type="button" class="secondary small ord-btn" id="zn-order-btn" style="width:auto;margin:0;padding:6px 12px;font-size:.9rem;">↕ 순서 바꾸기</button></div>
+      <div style="font-weight:bold;margin-bottom:4px;">사업 고르기</div>
+      <div id="zn-biz" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:4px;">${ZN_BIZ.map(b => `<button type="button" class="secondary small" data-zbiz="${b[0]}" style="margin:0;padding:8px 4px;">${b[1]}</button>`).join('')}</div>
+      <div id="zn-biz-hint" class="muted" style="margin-bottom:8px;"></div>
       <button type="button" class="warning full" id="zn-add" data-zk="add" style="margin-bottom:8px;">＋ 경로당 고르기</button>
       <button type="button" class="warning full" id="zn-fac-b" style="margin-bottom:8px;">＋ 역량 넣기 (보육·공공복지·맥가이버·안전)</button>
       <button type="button" class="secondary full" id="zn-course" data-zk="course" style="margin:0 0 10px;">📥 모니터링 코스표 내려받기 (엑셀)</button>
@@ -3835,6 +3839,18 @@ function openZone(id){
   const F = names => names.map(senior => ({ town: '진안읍', senior }));
   const GRP_CAP = [['🧒 보육시설도우미', F(['진안어린이집', '진안제일어린이집', '사랑어린이집'])], ['🏢 공공복지시설도우미', F(['진안군노인회', '일자리센터', '진안군민자치센터', '꿈두레', '문화의집'])], ['🧭 시니어 맥가이버', F(['시니어 맥가이버'])], ['🛡 시니어 안전 모니터링', F(['시니어 안전 모니터링'])]];
   $('#zn-fac-b').onclick = () => grpDialog('＋ 역량 넣기 (진안읍)', GRP_CAP);
+  // (v557) 사업을 먼저 고르면 그 뒤에 경로당 고르기·역량 넣기 칸이 나옴
+  const paintBiz = () => {
+    bg.querySelectorAll('[data-zbiz]').forEach(b => { const on = b.dataset.zbiz === z.biz; b.style.background = on ? '#2b6cb0' : ''; b.style.color = on ? '#fff' : ''; });
+    ['zn-add', 'zn-fac-b'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = z.biz ? '' : 'none'; });
+    const hint = document.getElementById('zn-biz-hint'); if (hint) hint.textContent = z.biz ? '' : '먼저 사업을 고르면 경로당 고르기가 나옵니다.';
+  };
+  bg.querySelectorAll('[data-zbiz]').forEach(b => b.onclick = () => {
+    z.biz = b.dataset.zbiz; saveZones();
+    logEvent('구역 사업', null, `${z.name}: ${(ZN_BIZ.find(x => x[0] === z.biz) || [])[1] || z.biz}`, today());
+    paintBiz();
+  });
+  paintBiz();
   $('#zn-pick-back').onclick = () => { $('#zn-pick').classList.add('hidden'); $('#zn-main').classList.remove('hidden'); };
   $('#zn-pick-save').onclick = () => {
     const before = new Set(z.sites.map(x => siteKey(x.town, x.senior)));
@@ -7182,6 +7198,23 @@ function bizGridRows(g, pick){
   return out;
 }
 // (v555) 시설 이름 첫 글자(예: 동향 작은목욕탕 → 동향면), 맞는 면이 없으면 진안읍
+// (v557) 지금 명단을 엑셀로: 번호 · 수요처 · 배정 · 신청자 이름(가로 칸)
+function exportBizRoster(key){
+  if (typeof XLSX === 'undefined') return notify('엑셀을 만드는 기능을 불러오지 못했습니다.\n인터넷 연결을 확인해 주세요.');
+  const b = BIZ_Q.find(x => x[0] === key); if (!b) return;
+  const sq = siteQuotaAll()[key] || {};
+  const men = participants.filter(p => counted(p) && BIZ_KEY(p.biz || seniorOf(p)) === key);
+  const sites = [...new Set([...Object.keys(sq), ...men.map(p => seniorOf(p))])];
+  const names = site => men.filter(p => seniorOf(p) === site).map(p => p.name);
+  const width = Math.max(5, ...sites.map(site => names(site).length));
+  const head = ['번호', '수요처', '배정인원', '신청자 이름', ...Array(width - 1).fill('')];
+  const body = sites.map((site, i) => [i + 1, site, Number(sq[site]) || '', ...names(site), ...Array(width - names(site).length).fill('')]);
+  const total = body.reduce((a, r) => a + (Number(r[2]) || 0), 0);
+  const ws = XLSX.utils.aoa_to_sheet([[`${b[1]} 신청자 명단 (지금 기준)`], [], ['합계', '', total], head, ...body]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, b[1]);
+  XLSX.writeFile(wb, `${b[1]}_명단_${today()}.xlsx`);
+  logEvent('사업 명단 엑셀', null, `${b[1]} ${men.length}명 (수요처 ${sites.length}곳)`, today());
+}
 // (v556) 수요처별 배정 저장: { 사업키: { 수요처: 배정 인원 } }
 function siteQuotaAll(){ try { const v = JSON.parse(load('jinan_site_quota') || '{}'); return v && typeof v === 'object' ? v : {}; } catch(e) { return {}; } }
 function bizTownOf(site){
@@ -8958,6 +8991,8 @@ function zoneAttStat(z, d){
 // 구역 창 안: 오늘 도착·미착용 줄 (구역 칸에는 안 보임)
 // ⚙️ 메뉴 안 단추 순서 (이 휴대폰에만 저장, 2026-11-01). ▲▼로 바꿈
 const ZMENU_DEF = ['add','course','sites','diary'];
+// (v557) 구역에 고르는 사업 4개 (공익)
+const ZN_BIZ = [['경로당', '경로당'], ['공공복지시설', '공공'], ['노인체육시설', '체육'], ['취약계층지원', '취약']];
 const ZMENU_TXT = {add:'경로당 고르기', sites:'담당 경로당', course:'모니터링 코스표', diary:'활동일지 제출 체크'};
 let zmEdit = false, zmBefore = '';
 function zmenuOrder(){
@@ -9115,7 +9150,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hb = document.getElementById('set-hide-btn'); if (hb) hb.onclick = setHideToggle;
   setHideApply(); renderUI();
   const st = document.getElementById('site-top');
-  if (st) st.addEventListener('click', e => { const c = e.target.closest('[data-biz]'); if (!c) return; const k = c.dataset.biz; store('jinan_bizsel', load('jinan_bizsel') === k ? '' : k); renderSiteBoard(); });
+  if (st) st.addEventListener('click', e => { const xb = e.target.closest('[data-biz-xl]'); if (xb) { exportBizRoster(xb.dataset.bizXl); return; } const c = e.target.closest('[data-biz]'); if (!c) return; const k = c.dataset.biz; store('jinan_bizsel', load('jinan_bizsel') === k ? '' : k); renderSiteBoard(); });
   const sa = document.getElementById('site-all');
   if (sa) { sa.open = load('jinan_site_open') !== '0'; sa.addEventListener('toggle', () => store('jinan_site_open', sa.open ? '1' : '0')); }
   const qb = document.getElementById('quota-box');
