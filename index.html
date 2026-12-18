@@ -3438,7 +3438,8 @@ function renderSiteBoard(){   // (v458) 내 담당 면은 위에 항상 보이�
     ${trs}${sumRow}</table></div>`;
   const restT = TOWNS.filter(x => !myTowns.includes(x));
   const restHtml = restT.length ? `<details id="sb-rest" ${sbRestOpen ? 'open' : ''} style="margin:6px 0;"><summary style="cursor:pointer;font-weight:bold;padding:6px 0;">▸ 다른 읍·면 ${restT.length}곳 펼치기</summary><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;">${restT.map(tile).join('')}</div></details>` : '';
-  top.innerHTML = bizCardsHtml() + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">${sbMine().map(tile).join('')}</div>`;
+  const picked = (() => { try { const v = JSON.parse(load('jinan_my_towns') || '[]'); return Array.isArray(v) && v.length > 0; } catch(e) { return false; } })();   // (v551) 담당 읍·면을 안 골랐으면 면 칸은 숨김
+  top.innerHTML = bizCardsHtml() + (picked ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">${sbMine().map(tile).join('')}</div>` : '');
   box.innerHTML = restHtml + table + '<button type="button" class="secondary full" id="sb-xls" style="margin:6px 0 0;">📥 현황판 엑셀 받기</button>';
   const xb = box.querySelector('#sb-xls'); if (xb) xb.onclick = exportSiteBoard;
   document.querySelectorAll('#site-card .sb-t').forEach(el => el.onclick = () => { store('jinan_sbtown', el.dataset.t); const d = document.getElementById('site-det'); if (d) d.open = true; renderSiteBoard(); });
@@ -5205,8 +5206,9 @@ function openMyTowns(){
   back.querySelector('#mt-all').addEventListener('change', e => back.querySelectorAll('input[value]').forEach(c => c.checked = e.target.checked));
   back.querySelector('#mt-save').onclick = () => {
     let v = [...back.querySelectorAll('input[value]:checked')].map(i => i.value);
-    if (!v.length) v = [...TOWNS];   // (v548) 하나도 안 골라도 됨: 11개 읍·면 모두 보임
-    const prevT = myTowns.join(' · '); myTowns = v; store('jinan_my_towns', JSON.stringify(v)); showOthers = false; mtNowShow();
+    const none = !v.length;   // (v548) 하나도 안 골라도 됨: 11개 읍·면 모두 보임 (저장은 빈 목록 = 안 고른 상태)
+    if (none) v = [...TOWNS];
+    const prevT = myTowns.join(' · '); myTowns = v; store('jinan_my_towns', JSON.stringify(none ? [] : v)); showOthers = false; mtNowShow();
     if (prevT !== v.join(' · ')) logEvent('내 담당 읍·면', null, `${prevT} → ${v.join(' · ')}`);
     if (!myTowns.includes(lastTown)) { lastTown = '전체'; document.getElementById('filter-town').value = '전체'; curSenior = null; }
     back.remove(); renderList();
