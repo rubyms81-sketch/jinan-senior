@@ -443,7 +443,7 @@ body.ord-hide .ord-btn { display: none !important; }
 <body>
 <div id="login-gate" style="display:flex;position:fixed;inset:0;z-index:99999;background:#f7fafc;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#1a365d;margin-bottom:12px;">진안군 노인회 일자리 현장 점검</div><div id="login-msg" style="color:#4a5568;margin-bottom:18px;line-height:1.6;">로그인 확인 중입니다…</div><button type="button" onclick="cloudLogin()" style="padding:12px 22px;border-radius:10px;border:none;background:#2b6cb0;color:#fff;font-size:1.05rem;font-weight:700;">구글 계정으로 로그인</button><div style="margin-top:14px;color:#718096;font-size:.9rem;line-height:1.5;">로그인하면 컴퓨터와 휴대폰에서 같은 자료를 봅니다.</div></div>
 
-<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-563</span></div></header>
+<header><div id="hd-scene" aria-hidden="true"></div><div class="hd-text"><span id="hd-title" style="word-break:keep-all;">진안군 노인회 일자리 현장 점검</span><div id="wx-label" style="font-size:.78rem;font-weight:normal;opacity:.95;margin-top:2px;min-height:1em;"></div></div><div id="ver-top" style="position:absolute;left:6px;bottom:6px;z-index:3;font-size:.66rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);"><span style="opacity:.85;">버전 2026.12.18-564</span></div></header>
 <div id="wx-layer" aria-hidden="true"></div>
 
 <div class="container">
@@ -6833,6 +6833,7 @@ function leaderImport(input){
       let nid = Math.max(0, ...old.map(o => o.id)) + 1;
       zones.forEach(z => { if (!z.id || zones.filter(o => o.id === z.id).length > 1) z.id = nid++; });
       logEvent('구역 정리', null, `팀장 엑셀로 ${zones.length}구역: ${zones.map(z => `${z.name} ${z.sites.length}곳`).join(', ')}`);
+      ensureBizZones();   // (v564) 사업별 구역은 팀장 명단으로 바뀌지 않게 다시 넣음
     }
     saveZones(); renderList(); notify(`👤 팀장 ${rows.length}명을 등록했어요.${mine.length ? `\n구역 ${mine.length}개를 정리했어요.` : ''}`);
   };
@@ -7228,7 +7229,22 @@ function migrateAddSites(){
   if (!('진안 참전 유공자 쉼터' in m)) m['진안 참전 유공자 쉼터'] = 0;
   sq['취'] = m; store('jinan_site_quota', JSON.stringify(sq)); store('jinan_addsites_560', '1');
 }
-document.addEventListener('DOMContentLoaded', migrateAddSites);
+document.addEventListener('DOMContentLoaded', () => { migrateAddSites(); ensureBizZones(); renderZones(); });
+// (v564) 경로당을 뺀 7개 사업 구역을 자동으로 만듦. 있으면 빠진 수요처만 더함 (지운 구역은 다시 만들지 않음 — 지우기 전까지)
+const BIZ_ZONES = [['공공복지시설', '공공'], ['노인체육시설', '체육'], ['취약계층지원', '취약'], ['응급안전안심지킴이', '응급'], ['안전모니터링', '안전'], ['시니어 맥가이버', '맥가이버'], ['보육시설도우미', '보육']];
+function ensureBizZones(){
+  const sq = siteQuotaAll();
+  BIZ_ZONES.forEach(([pick, label]) => {
+    const key = BIZ_KEY(pick), sites = [];
+    const add = (town, senior) => { if (!sites.some(x => x.senior === senior)) sites.push({ town, senior }); };
+    Object.keys(sq[key] || {}).forEach(site => add(bizTownOf(site), site));
+    participants.filter(p => p.biz && BIZ_KEY(p.biz) === key).forEach(p => add(p.town || bizTownOf(seniorOf(p)), seniorOf(p)));
+    let z = zones.find(x => x.kind === 'biz' && x.biz === key);
+    if (!z) { const id = Math.max(0, ...zones.map(x => x.id)) + 1; zones.push({ id, name: `${label} 구역`, kind: 'biz', biz: key, sites: [] }); z = zones[zones.length - 1]; }
+    sites.forEach(x => { if (!z.sites.some(y => y.senior === x.senior)) z.sites.push(x); });
+  });
+  saveZones();
+}
 function bizTownOf(site){
   const t = String(site || '').trim().split(/\s+/)[0] || '';
   const hit = TOWNS.find(x => x.replace(/[읍면]$/, '') === t);
@@ -7284,6 +7300,7 @@ function bizSheetImport(input, pick){
         saveMonitors(); }
       saveData();
       logEvent('시설 명단', null, `${pick} ${added}명 넣음 (진안읍, 이미 있던 ${same}명은 그대로)`);
+      ensureBizZones(); renderZones();
       notify(`${pick} 명단을 넣었어요.\n새로 넣은 분 ${added}명 · 이미 있던 분 ${same}명\n\n사업현황에서 확인할 수 있어요.`);
     } catch (err) { notify('엑셀을 읽지 못했어요.\n파일을 확인해 주세요.'); }
   };
