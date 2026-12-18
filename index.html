@@ -5170,8 +5170,8 @@ function openMyTowns(){
   back.querySelector('#mt-cancel').onclick = () => back.remove();
   back.querySelector('#mt-all').addEventListener('change', e => back.querySelectorAll('input[value]').forEach(c => c.checked = e.target.checked));
   back.querySelector('#mt-save').onclick = () => {
-    const v = [...back.querySelectorAll('input[value]:checked')].map(i => i.value);
-    if (!v.length) return notify('담당 읍·면을 하나 이상 골라 주세요.');
+    let v = [...back.querySelectorAll('input[value]:checked')].map(i => i.value);
+    if (!v.length) v = [...TOWNS];   // (v548) 하나도 안 골라도 됨: 11개 읍·면 모두 보임
     const prevT = myTowns.join(' · '); myTowns = v; store('jinan_my_towns', JSON.stringify(v)); showOthers = false; mtNowShow();
     if (prevT !== v.join(' · ')) logEvent('내 담당 읍·면', null, `${prevT} → ${v.join(' · ')}`);
     if (!myTowns.includes(lastTown)) { lastTown = '전체'; document.getElementById('filter-town').value = '전체'; curSenior = null; }
